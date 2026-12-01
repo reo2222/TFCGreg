@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="金床アシスタント" />
+  <meta name="theme-color" content="#101821" />
+  <meta name="description" content="TerraFirmaGreg Modern 0.13.19向け金床計算アシスタント" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>TFCgreg 金床アシスタント</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-mark">TFG</div>
+      <div class="brand-copy">
+        <div class="brand-title">金床アシスタント</div>
+        <div class="brand-subtitle">TERRAFIRMA GREG MODERN · 0.13.19</div>
+      </div>
+      <div class="topbar-right">
+        <span class="status-dot"></span><span id="offline-status">オフライン対応</span>
+        <button id="help-button" class="quiet-button" type="button">使い方</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar panel">
+        <div class="section-heading">ワールド設定</div>
+        <label class="field-label" for="seed-input">ワールドシード</label>
+        <div class="seed-row">
+          <input id="seed-input" type="text" inputmode="text" placeholder="例：-7291708953208913102" autocomplete="off" />
+          <button id="clear-seed" class="icon-button" type="button" title="シードを消去">×</button>
+        </div>
+        <div class="field-hint">数値シード・文字列シードに対応。入力内容はこのブラウザに保存されます。</div>
+        <div id="seed-status" class="inline-status">シード未入力</div>
+
+        <div class="section-heading section-spaced">レシピ検索</div>
+        <label class="field-label" for="search-input">アイテム名・内部ID</label>
+        <input id="search-input" type="search" placeholder="例：ツルハシ、pickaxe_head" autocomplete="off" />
+        <label class="field-label field-label-gap" for="category-filter">カテゴリ</label>
+        <select id="category-filter">
+          <option value="all">すべて</option>
+        </select>
+        <div class="recipe-count"><span id="recipe-count">0</span> 件のレシピ</div>
+        <div class="list-heading">レシピ一覧</div>
+        <div id="recipe-list" class="recipe-list" role="listbox" aria-label="金床レシピ"></div>
+        <div class="sidebar-bottom">
+          <button id="import-button" class="secondary-button" type="button">レシピJSONを読み込む</button>
+          <button id="export-button" class="secondary-button" type="button">レシピJSONを書き出す</button>
+          <input id="import-file" type="file" accept=".json,application/json" hidden />
+          <div class="tiny-note">※現段階はJSON形式のレシピ取り込みに対応。同梱JARから金床レシピを検出できなかったため、全レシピの自動抽出には実インスタンスのMOD JARが必要です。</div>
+        </div>
+      </aside>
+
+      <section class="main-column">
+        <section class="welcome-card panel">
+          <div class="welcome-kicker">FORGING CALCULATOR</div>
+          <h1>金床作業を、<span>最短手順</span>で。</h1>
+          <p>レシピを選択すると、ワールドシードから目標Workを計算し、操作条件を満たす最短の鍛造手順を探索します。</p>
+          <div class="welcome-tags"><span>シード計算</span><span>手順自動探索</span><span>日本語UI</span><span>ローカル保存</span></div>
+        </section>
+
+        <section class="selected-card panel">
+          <div class="card-topline">
+            <div>
+              <div class="eyebrow">選択中のレシピ</div>
+              <h2 id="selected-name">レシピを選択してください</h2>
+              <div id="selected-id" class="mono muted">上のレシピ一覧から選択</div>
+            </div>
+            <button id="pin-button" class="pin-button" type="button" disabled>☆ お気に入り</button>
+          </div>
+          <div id="selected-meta" class="meta-grid"></div>
+          <div class="rules-block">
+            <div class="subheading">完成に必要な最後の操作条件</div>
+            <div id="rule-chips" class="rule-chips"><span class="muted">レシピを選択すると表示されます</span></div>
+          </div>
+        </section>
+
+        <section class="target-card panel">
+          <div class="target-copy">
+            <div class="eyebrow">TARGET WORK</div>
+            <div class="target-title">目標進行度</div>
+            <div class="target-subtitle" id="target-method">シードを入力すると自動計算します</div>
+          </div>
+          <div class="target-value-wrap">
+            <div id="target-value" class="target-value">--</div>
+            <div class="target-range">40–113</div>
+          </div>
+          <div class="manual-target-wrap">
+            <label for="manual-target">手動入力</label>
+            <input id="manual-target" type="number" min="0" max="149" placeholder="--" disabled />
+          </div>
+        </section>
+
+        <section class="solution-card panel">
+          <div class="solution-header">
+            <div>
+              <div class="eyebrow">OPTIMAL ROUTE</div>
+              <h2>おすすめの鍛造手順</h2>
+            </div>
+            <div id="solution-summary" class="solution-summary">レシピを選択してください</div>
+          </div>
+          <div id="solution-content" class="solution-content empty-state">
+            <div class="empty-icon">⌁</div>
+            <div class="empty-title">計算の準備ができています</div>
+            <div class="empty-description">シードを入力してレシピを選ぶと、完成までの操作を表示します。シードが分からない場合は目標値を手動入力できます。</div>
+          </div>
+          <div id="solver-warning" class="warning-box hidden"></div>
+        </section>
+
+        <section class="details-grid">
+          <div class="panel info-panel">
+            <div class="subheading">操作値一覧</div>
+            <div class="action-reference" id="action-reference"></div>
+          </div>
+          <div class="panel info-panel">
+            <div class="subheading">開発データの状態</div>
+            <div class="data-state"><span class="state-mark state-good"></span><div><strong>計算エンジン</strong><small>実装済み・テストあり</small></div></div>
+            <div class="data-state"><span class="state-mark state-mid"></span><div><strong>レシピ一覧</strong><small>テンプレート参考データ。0.13.19実データとの全件照合は未完了</small></div></div>
+            <div class="data-state"><span class="state-mark state-mid"></span><div><strong>MODデータ自動抽出</strong><small>MOD本体JARの追加取り込みが必要</small></div></div>
+          </div>
+        </section>
+
+        <footer class="footer-note">TFCgreg 0.13.19向け非公式ファンツール。ゲーム本体・MODの公式アプリではありません。</footer>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="help-dialog" class="help-dialog">
+    <div class="dialog-head"><h2>使い方</h2><button id="close-help" class="icon-button" type="button">×</button></div>
+    <ol>
+      <li>ワールドシードを入力します。数字以外のシード文字列にも対応します。</li>
+      <li>作りたいアイテムを検索して選択します。</li>
+      <li>目標Workが自動表示され、最短の操作順が計算されます。</li>
+      <li>シードを使わずに計算する場合は「手動入力」に目標値を入力します。</li>
+      <li>独自レシピは、アプリのJSON形式に合わせたファイルを読み込めます。</li>
+    </ol>
+    <div class="warning-box">このバージョンの配布ZIPには、MOD本体JARではなくCurseForgeのマニフェストと上書き設定が含まれています。現在の初期レシピは参考テンプレートです。実際のMOD JARから抽出したレシピを読み込むまでは、全レシピの完全一致を保証しません。</div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
