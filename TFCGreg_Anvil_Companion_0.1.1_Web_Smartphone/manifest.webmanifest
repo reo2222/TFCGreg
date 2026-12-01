@@ -1,0 +1,19 @@
+{
+  "name": "TFCgreg 金床アシスタント",
+  "short_name": "金床アシスタント",
+  "description": "TerraFirmaGreg Modern 0.13.19向けスマートフォン用金床計算ツール",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "portrait",
+  "background_color": "#101821",
+  "theme_color": "#101821",
+  "lang": "ja",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
